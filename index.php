@@ -80,7 +80,7 @@ $twig = new \Twig\Environment($loader, [
             //include_once("./public/templates/previewSeries.html.php");
             echo SerieController::previewSeries($twig);
 
-            // afficher 10 exemples d'oeuvres d'art
+            // afficher 12 exemples d'oeuvres d'art
             echo ArtController::previewArt($twig);
         } else {
             include_once("./public/templates/register.html.php");
