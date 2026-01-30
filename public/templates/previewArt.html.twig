@@ -1,0 +1,54 @@
+<style>
+    .preview-art {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 1rem;
+    }
+
+    .card-art {
+        padding: .5rem;
+        width: 24%;
+        border-radius: 15px;
+        box-shadow: 5px 5px 15px 5px rgba(0, 0, 0, 0.27);
+        margin-bottom: 1rem;
+        background: #fff;
+    }
+
+    .card-art img {
+        width: 100%;
+        height: 500px;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    .title {
+        font-weight: 900;
+        margin: .5rem 0 .2rem 0;
+    }
+
+    .artist {
+        font-style: italic;
+        color: #555;
+    }
+
+    .date {
+        color: #777;
+    }
+</style>
+
+<h2>Œuvres de l'Institut d'Art de Chicago :</h2>
+
+<div class="preview-art">
+    {% for art in artworks %}
+        <div class="card-art">
+            <div>
+                <img src="{{ art.image_url }}" alt="{{ art.alt_text }}">
+            </div>
+
+            <p class="title">{{ art.title }}</p>
+            <p class="artist">{{ art.artist_title }}</p>
+            <p class="date">{{ art.date_display }}</p>
+        </div>
+    {% endfor %}
+</div>
