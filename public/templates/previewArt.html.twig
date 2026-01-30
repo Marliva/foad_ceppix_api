@@ -35,20 +35,40 @@
     .date {
         color: #777;
     }
+.error {
+    color: red;
+    font-weight: bold;
+    margin: 1rem 0;
+}
+
+.search-form {
+    margin: 1rem;
+}
 </style>
 
-<h2>Œuvres de l'Institut d'Art de Chicago :</h2>
+<h2>Recherche d'œuvres</h2>
+
+<form method="POST" class="search-form">
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Rechercher un artiste ou un mot-clé..."
+        value="{{ search }}"
+    >
+    <input type="submit" value="Rechercher"></input>
+</form>
+
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
 
 <div class="preview-art">
     {% for art in artworks %}
         <div class="card-art">
-            <div>
-                <img src="{{ art.image_url }}" alt="{{ art.alt_text }}">
-            </div>
-
+            <img src="{{ art.image_url }}" alt="{{ art.title }}">
             <p class="title">{{ art.title }}</p>
-            <p class="artist">{{ art.artist_title }}</p>
-            <p class="date">{{ art.date_display }}</p>
+            <p>{{ art.artist_title }}</p>
+            <p>{{ art.date_display }}</p>
         </div>
     {% endfor %}
 </div>

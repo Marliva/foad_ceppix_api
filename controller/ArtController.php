@@ -3,7 +3,12 @@ class ArtController
 {
     public static function previewArt(\Twig\Environment $twig)
     {
-        $url = "https://api.artic.edu/api/v1/artworks/search?q=rossetti&fields=id,title,image_id,artist_title,date_display&limit=8";
+        // Recherche utilisateur en POST
+        $search = $_POST['q'] ?? "sky";
+
+        $url = "https://api.artic.edu/api/v1/artworks/search?q="
+            . urlencode($search) .
+            "&fields=id,title,image_id,artist_title,date_display&limit=12";
 
         // L'API empêche d'utiliser le file_get_contents (renvoie un 403), donc j'ai cherché une alternative
         $options = [
@@ -14,44 +19,51 @@ class ArtController
 
         $context = stream_context_create($options);
 
-        $response = json_decode(
-            file_get_contents($url, false, $context),
-            true
-        );
+        // Appel de l'API
+        $result = @file_get_contents($url, false, $context);
 
-        // echo "<pre>";
-        // print_r($response);
-        // exit;
+        // Si on veut mettre l'API en pause pour une maintenance ou autre, on modifie l'url de l'API et on obtient l'erreur ci-dessous
+        if ($result === false) {
+            return $twig->render("previewArt.html.twig", [
+                "error" => "L’API est actuellement indisponible.",
+                "artworks" => [],
+                "search" => $search
+            ]);
+        }
 
+        $response = json_decode($result, true);
 
         $artworks = $response['data'];
 
         foreach ($artworks as $key => $art) {
 
             // Image
-            if (empty($art['image_id'])) {
-                $artworks[$key]['image_url'] = "./public/assets/posters/default_art.webp";
-            } else {
+            if (!empty($art['image_id'])) {
                 $artworks[$key]['image_url'] =
                     "https://www.artic.edu/iiif/2/" .
                     $art['image_id'] .
                     "/full/843,/0/default.jpg";
+            } else {
+                $artworks[$key]['image_url'] =
+                    "./public/assets/posters/default_art.webp";
             }
 
-            // Artiste
-            if (empty($art['artist_title'])) {
-                $artworks[$key]['artist_title'] = "Inconnu";
-            }
+            // Valeurs par défaut
+            $artworks[$key]['artist_title'] =
+                $art['artist_title'] ?? "Inconnu";
 
-            // Date
-            if (empty($art['date_display'])) {
-                $artworks[$key]['date_display'] = "Date inconnue";
-            }
+            $artworks[$key]['date_display'] =
+                $art['date_display'] ?? "Date inconnue";
+
+            // Une petite image par défaut qui devrait te plaire (tape Vinci dans la barre de recherche)
+            $artworks[$key]['image_id'] = 
+                $art['image_id'] ?? "./public/assets/posters/default_art.webp";
         }
 
-
         return $twig->render("previewArt.html.twig", [
-            "artworks" => $artworks
+            "artworks" => $artworks,
+            "search" => $search,
+            "error" => null
         ]);
     }
 }
